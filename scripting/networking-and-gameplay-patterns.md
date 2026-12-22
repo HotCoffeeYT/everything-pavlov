@@ -67,6 +67,7 @@ For private data (only the owner should see it), use a replication condition suc
 - Timers are cancelled when their object is destroyed; setting a timer on the same handle replaces it; a rate of 0 clears it.
 - **Recommendation:** timers or events for logic; a server-owned end time replicated for countdowns, with clients computing the remainder from Get Server World Time Seconds; disable Tick on idle actors.
 - **Pooling:** pre-spawn cosmetic, non-replicated actors and reuse them. Pavlov pools its own shells.
+- **Player avatars are pooled too** (Update 30, [history](../reference/shack-history-and-official-statements.md)). Attachments and material changes made to a player's avatar stay on it and carry over to the next player given that avatar, so undo them (on death or when the player leaves). Modkit Wizard, who said not to quote them on it [?] (Pavlov Discord #shack-modding, 2025-07; Added 2026-12-22).
 
 ## Visual effects without post-processing
 Quest runs without mobile HDR, so full-screen and lighting effects must be geometry and materials. See also [Modkit limits and workarounds](../quest-and-performance/modkit-limits-and-workarounds.md).
@@ -93,7 +94,8 @@ Reading each player's head pose on the server through Pavlov's API is unconfirme
 
 ## AI and animation
 - AI controllers and Behavior Trees run only on the server.
-- A door that blocks pathing needs a dynamic navmesh or a nav modifier. One report found dynamic navmesh not rebuilding on packaged dedicated servers, so a static navmesh plus a server-side door check is safer. Whether Pavlov servers build navigation for mod maps is untested [?].
+- A door that blocks pathing needs a dynamic navmesh or a nav modifier. One report found dynamic navmesh not rebuilding on packaged dedicated servers, so a static navmesh plus a server-side door check is safer. Whether Pavlov servers build navigation for mod maps is untested here [?].
+- **Community statements** [?] (Pavlov Discord #shack-modding; Added 2026-12-22): navmesh AI is used in Shack mods such as zombie modes (Moderator, 2026-12). A Nav Mesh Bounds Volume that covers the whole map height also builds valid "floor" outside the playable area, so do not spawn AI at random navmesh points; pick a random point reachable from a random player spawn instead (same source). For maps that change at runtime, a Modkit Wizard uses runtime navmesh generation around each AI (2025-04). A moderator adds: GameLogic **Get Spawn Transform** with a random player's controller also gives a usable point; spawn only if the call succeeds, or the AI lands at 0,0,0 [?] (Pavlov Discord #ue5-help or #shack-modding, 2026-11..2026-12; Added 2026-12-22).
 - Animation: enable **Update Rate Optimizations** (15 Hz or lower at distance), fixed skeletal bounds, Fast Path in Anim Graphs, no Blueprint anim notifies. ([Epic](https://dev.epicgames.com/documentation/unreal-engine/animation-optimization-in-unreal-engine?application_version=5.1))
 - On a dedicated server, skeletal meshes stop animating by default. Change **Visibility Based Anim Tick Option** only if hit detection or notifies need bones. (report)
 
@@ -101,6 +103,11 @@ Reading each player's head pose on the server through Pavlov's API is unconfirme
 - **Sound Concurrency** assets cap voices: Max Count, Limit to Owner, Retrigger Time, ducking, and resolution rules (Prevent New, Stop Oldest, Stop Farthest…, Stop Lowest Priority…, Stop Quietest). ([Epic](https://dev.epicgames.com/documentation/unreal-engine/sound-concurrency-reference-guide?application_version=5.1))
 - The reverb submix is disabled on Android (`au.DisableReverbSubmix=1`): bake reverb into the clips.
 - Attenuation occlusion traces are available (`bEnableOcclusion`); no 5.1 cost figure was found.
+- **Community statements** [?] (Pavlov Discord #ue5-help or #shack-modding; Added 2026-12-22):
+  - Play sounds for everyone through a Multicast, pass the world location in the event, and give the sound an attenuation; without one every player hears it at full volume (2025-05..2025-08, 2025-08..2025-12).
+  - A sound that stopped because the listener left its audible range does not resume by default; drive play and stop from a replicated bool (2025-03..2025-06).
+  - Gunshots ignore audio volume filtering; environmental sounds do not (2025-08..2025-09).
+  - When many shots play at once, the game kills sounds that have no priority set (2025-12..2026-04).
 
 ## World-space UI
 Widget Components: raise **Redraw Time** (0 redraws every frame) to 0.1–0.5 s, use Manually Redraw for static panels, avoid Draw at Desired Size.
@@ -130,3 +137,28 @@ Added 2026-12-10. Pawn camera and avatar facts are in [pawn camera, avatar and h
 5. When a new `PavlovPawn` is possessed, set the view target back to it.
 
 **Effects that follow the head**: effects attached once to `PavlovPawn.GetHeadCamera` were reported by a player not to follow them as they walked around their real room on Quest (one report) [?]. The fix being tried: place the effects every frame from `GetPlayerCameraManager(0)` → `GetCameraLocation` / `GetCameraRotation`, in an actor ticking in `TG_PostUpdateWork` (after the camera update) [?] (Added 2026-12-10; not yet confirmed on a headset). Setting the tick group from Python: [Python limits](building-a-gamemode-by-script.md#tooling).
+
+## Community notes on Pavlov networking
+Community statements [?] from the Pavlov Discord #ue5-help and #shack-modding (Modkit Wizards, moderators and experienced members), paraphrased and not tested here. Added 2026-12-22. Month ranges give when they were said.
+
+**Authority and ownership**
+- Authority belongs to the machine that created the actor: an actor spawned on a client has authority on that client, and so does a client in standalone. **Switch Has Authority is therefore a filter, not a server check**; use **Is Server** when you mean the server (2025-02..2025-03, 2025-11..2026-03, 2026-09..2026-11). This matches the zone-hiding note in [client-side visibility](#client-side-visibility).
+- **Is Server** is true on a listen host and offline; **Is Dedicated Server** only on a dedicated server (2026-03..2026-06).
+- **Get Player Controller** returns only locally controlled controllers, and a player controller is relevant only to its owner (2025-08..2025-12). On the server **Get Player Pawn [0]** is the first player in the game, not a host; on a client it is the local player (2025-03..2025-06).
+- Editor play defaults to the Standalone net mode; set it to Client to test replication as in game (2025-02..2025-03).
+
+**Client-to-server calls: a per-player component**
+- When a player spawns (bound from the ModInitializer), the server adds a replicated actor component to that player's PlayerController, with a replicated, expose-on-spawn PlayerState variable. The player owns it, so it can carry Server RPCs from that client; find it again with Get Owning Player Controller → Get Component By Class. Components replicate with their owner, and helpers prefer a component to a separate actor. This replaces Pavlov's player proxy (2025-05..2025-08, 2026-03..2026-06, 2026-04..2026-07). It matches the [H] pattern in [RPCs](#rpcs-epic).
+- For a per-player visual state, a RepNotify variable on a replicated component added to the pawn also works (2026-03..2026-06).
+
+**Spawning and destroying**
+- Spawn replicated actors on the server only. A replicated actor spawned from a Multicast gives each client two copies, the replicated one and its own local one (2025-01..2025-05).
+- Destroy replicated actors on the server; destroying one on a client leaves a floating ghost (2025-01..2025-05).
+- A replicated projectile needs Replicate Movement; a Projectile Movement component only smooths it (2025-08..2025-09).
+- Floating or bobbing props: compute the motion on each machine from Get Server World Time Seconds instead of replicating movement all the time; physics props can use Replicates Movement with a server-side spline (2025-08..2025-12).
+- Physics-simulating actors such as vehicles detach from their parent: Attach Actor to Actor does not hold them (2025-08..2025-09).
+
+**Movement and collision are client-owned**
+- The owning client moves its pawn, so collision changes on a pawn must be made on every client (2025-05..2025-08). A wall that blocks only some players: on each affected player's client, set the wall's collision response to Pawn = Ignore (2025-02).
+- Teleports are reportedly done on the owning client (a Run on Owning Client event, or an overlap filtered to the locally controlled pawn) for the same reason; this conflicts with the server-side Teleport in [spawning and respawn](pavlov-api-verified-from-editor.md#spawning-and-respawn) (2025-02..2025-03, 2025-08..2025-12, 2026-04..2026-07).
+- Per-player effects in a trigger: overlap → IsA PavlovPawn (cheaper than casting to the whole Blueprint) → is it the locally controlled pawn (or equals Get Player Pawn 0 on a client) → health above 0 → play (2025-02..2025-03, 2025-03..2025-06).

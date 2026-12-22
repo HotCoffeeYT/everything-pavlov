@@ -9,9 +9,10 @@ Where the information in these docs comes from, and how to fetch more.
 | [Modkit repository](https://github.com/vankruptgames/PavlovVR-ModKit) | Branches `Pavlov-Shack`, `5.1.1`, `Pavlov-Legacy`; [class overview playlist](https://www.youtube.com/playlist?list=PLsnITcSCPeMo37POY0NSJWHZ8qfH7tWHD) |
 | [Balancing table](https://github.com/vankruptgames/BalancingTable) | Vanilla gun stats |
 | [mod.io guides](https://mod.io/g/pavlov/r) | The website list does not show all guides; the [API](../native-api/modio-api/README.md) does |
-| [Official Discord](https://discord.gg/pavlov-vr) | `#workshop-help`, `#shack-mapping-help` |
+| [Official Discord](https://discord.gg/pavlov-vr) | `#workshop-help`, `#shack-mapping-help`; modding channels `#ue5-help` and `#shack-modding` (read 2025-01 to 2026-12 for the [?] community statements added 2026-12-22) |
 | [Bean Seller's map guide](../mapping/community-guide-bean-seller-map-making.md) | UE 4.21 era |
-| `DamageVolumeExample.zip` | Shared in the Discord, 2025-10-06 ([notes](../scripting/community-damage-over-time-volume-example.md)) |
+| `DamageVolumeExample.zip` | Shared in the Discord, 2025-10-06 ([notes](../scripting/community-damage-over-time-volume-example.md)). Pinned in the modding channels; unvetted download |
+| `ModCoreExample.zip` | Pinned in the Discord modding channels (#ue5-help, #shack-modding). Unvetted download, contents not read here [?] (Added 2026-12-22). Install like the damage volume: copy into the project's `Content` folder in Explorer, move into your mod folder in the editor, Fix Up Redirectors |
 
 On 2026-11-10 mod.io held 6,797 Pavlov mods: 5,200 maps, 1,460 content mods and 128 gamemodes. Public source plugins: [list](../native-api/modio-api/source-plugins.md).
 

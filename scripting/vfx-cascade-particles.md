@@ -23,6 +23,7 @@ Gun effects plug in at the gun's `MuzzleParticle` and the bullet and shell `Surf
 - **Overdraw is the main cost:** few, small, short-lived sprites; unlit or additive materials; SubUV flipbooks instead of many particles; no full-screen smoke.
 - The Android profile sets `r.ParticleLODBias=20`, which should push Cascade to its lowest LOD [?]. Check how the lowest LOD of your effect looks on a headset.
 - Occlusion culling is off, so set distance culling.
+- Rain: one particle whose texture holds many drops gives density without a high particle count. A vanilla effect can be played through a [fake reference](gamelogic-proxies-and-modinitializer.md#community-notes-pavlov-discord) [?] (moderator, Pavlov Discord #ue5-help or #shack-modding, 2026-06..2026-09 and 2026-03..2026-06; Added 2026-12-22).
 - Keep every asset in your mod folder, and test on a headset: the editor viewport does not show Quest limits.
 
 ## Cascade basics

@@ -30,8 +30,8 @@ As needed: [game-mode example graphs](../../native-api/example-graphs-gamemodes.
 
 ## Common pitfalls
 - A content mod whose initializer is not set in the definition.
-- Assuming a ModInitializer is replicated.
-- An actor meant to stop bullets that blocks only the "Bullet" channel: bullets are WorldDynamic. See [bullets, collision and damage](../../scripting/pavlov-api-verified-from-editor.md#bullets-collision-and-damage).
+- Assuming a ModInitializer is replicated, or gating it with Switch Has Authority: a copy reportedly runs on the server and every client, each with authority; use Is Server [?]. See [ModInitializer](../../scripting/gamelogic-proxies-and-modinitializer.md#modinitializer-content-mods).
+- An actor meant to stop bullets that blocks only the "Bullet" channel: bullets are WorldDynamic [H]. Discord advice to use the Bullet channel with Generate Hit Events conflicts with that test; block both. See [bullets, collision and damage](../../scripting/pavlov-api-verified-from-editor.md#bullets-collision-and-damage).
 - Wiring exec to a pure node (Get Actor Location, Is Valid, Get Instance Transform and others): see [nodes checked by building Blueprints](../../scripting/pavlov-api-verified-from-editor.md#nodes-checked-by-building-blueprints).
 - A map-wide manager actor at the world origin (for example one owning Instanced Static Meshes spread over the map) without `bAlwaysRelevant`: distant clients may stop receiving its replicated state [?]. See [relevancy](../../scripting/networking-and-gameplay-patterns.md#update-rate-relevancy-priority).
 - Testing avatar or possession logic in editor Simulate or multiplayer PIE: `GetAvatarComponent` returns None there, Python cannot possess a `PavlovPawn`, and PIE clients get a `DefaultPawn`; test in game. For head-locked effects, place them each frame from the Player Camera Manager (works on Quest [H]) rather than attaching once to the head camera [?]. See [cameras and the player's head](../../scripting/networking-and-gameplay-patterns.md#cameras-and-the-players-head).

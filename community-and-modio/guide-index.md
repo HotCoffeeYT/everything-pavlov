@@ -6,7 +6,7 @@ Many guides depend on screenshots; images are included for some and linked remot
 
 ## Use with care
 - **Do not follow** (terms-of-service or legal risk): ripping models from other games (`how-to-rip-mdl-files-from-garrys-mod`), downloading game skin models (`how-to-get-all-skin-models1`), `how-to-skid`.
-- **Unvetted tools or downloads:** `mod-downloader`, `pavlov-mod-studio`, and any Google Drive or Discord file a guide links to.
+- **Unvetted tools or downloads:** `mod-downloader`, `pavlov-mod-studio`, and any Google Drive or Discord file a guide links to, including the pinned Discord examples `DamageVolumeExample.zip` and `ModCoreExample.zip` ([sources](sources-and-video-index.md#primary-sources)).
 
 ## Start here
 | Guide | Why |

@@ -42,3 +42,15 @@ Select Hierarchy on the rig, then File → Export → FBX:
 - A re-import keeps the asset's stored import scale. Change it on the asset first. Re-importing over a mesh keeps skeleton, sockets, physics asset and materials.
 - Name the armature object `Armature`, or it becomes an extra root bone.
 - Static meshes (no bones) can simply use Import Uniform Scale 100.
+
+## Reusing the kit pistol skeleton [E]
+Added 2026-12-19, UE 5.1.1 Modkit editor. A custom mesh imported onto `SK_M9_Skeleton` (bones `b_gun_Root`, `b_gun_slide`, `b_gun_hammer`, `b_gun_trigger`, `b_gun_lock`) works only if your bone frames match the kit's. In UE component space each bone has local **Z = forward, Y = down, X = lateral (left)**. The M9 Anim Blueprint then drives:
+- Slide: translation along local Z (negative = backwards), blended by `SlideTime`.
+- Trigger: roll about local X, blended by `TriggerRatio`.
+- Slide stop (`b_gun_lock`): roll about local X, blended by `bBoltLocked`.
+- Hammer: additive roll of -55 × (1 - `HammerTime`), applied only when `ChamberState` is not Empty or `SlideTime` > 0.2. The hammer mesh must therefore rest in the **fallen** pose.
+- Positive roll tips the +Z (forward) axis down; for a hammer spur above its pivot that rotates the spur forward.
+
+**Blender to UE bone frames** (FBX forward X, up Z, 1 Blender unit = 1 cm via scene unit scale 0.01, Add Leaf Bones off). With flipY meaning "negate the Y component": UE local X = flipY(Blender bone X), UE local Y = -flipY(Blender bone Y), UE local Z = flipY(Blender bone Z). Roll the Blender bones until the result matches the frame above.
+
+**Winding:** clockwise-wound triangles (for example from Source-engine models) import inside-out, so the gun looks hollow because backfaces are culled. Reverse the triangle winding. Blender's workbench view hides the problem.
