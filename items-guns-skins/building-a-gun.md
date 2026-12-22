@@ -118,5 +118,18 @@ In the Mod Initializer's list, add an element under **Guns** (`Add Gun to List`)
 
 A map can do the same from its own GlobalInfo in `OnGlobalInfoInitialized`; the structs are `/Script/PavlovProxy.GunDetails` and `BuyMenuItem` [E, in-game spawn untested].
 
+Mod Initializer details [E, 2026-12-19]: parent `Pavlov_ModInitializer`, event `OnModInitialized(GlobalInfo)` calls `Pavlov_GlobalInfo.AddGunToList` with a `GunDetails` that holds `BuyMenuDetails`. The mod definition's `mod_initializer` must point at the initializer class.
+
+## 10b. Building by Python: pitfalls [E]
+Added 2026-12-19, UE 5.1.1 Modkit editor.
+- **Inherited components edit the parent.** For components that come from a parent Blueprint (`Mesh`, `ReloadHandle`, `VRMagazineSlot`, `TwoHandGrip`), `SubobjectDataSubsystem.get_object` returns the **parent class's** template (for example `CustomGunBase`), so the edit lands on the kit base class in memory. The child's own override is `unreal.find_object(child_generated_class, "<Name>_GEN_VARIABLE")`. Verify by spawning the actor (`EditorLevelLibrary.spawn_actor_from_class`) and reading its components. Reload dirtied kit packages with `EditorLoadingAndSavingUtils.reload_packages(pkgs, ReloadPackagesInteractionMode.ASSUME_POSITIVE)`.
+- **Mesh sockets cannot reuse a skeleton socket's name** (the add is silently ignored). `SocketName` and `BoneName` are read-only in Python: set them with `ClaudeBPToolsLibrary.set_property_text` before `add_socket`, and use `set_property_text` on `RelativeLocation` for later moves. Workaround: add uniquely named mesh sockets and point the gun's string properties `MuzzleSocket`, `MagazineSocket`, `ChamberSocket`, `PicatinnySocket`, `SuppressorSocket`, `AccessorySocket` (likewise `GripSocket`, `CantedSocket`) at them.
+- **Chamber socket:** put it on the slide bone with the kit's rotation (Pitch 90). `ChamberMeshLive` and `ChamberMeshShell` lie along the barrel only if the socket's X axis points forward. On the root with an identity-style rotation the round points straight up through the slide.
+- **Kit meshes have no materials.** `SM_M9_Shell`, `SM_M9_Bullet` and similar render grey or black. Duplicate the mesh into the mod and assign a material.
+- **Shells:** kit `CustomShellBase` BeginPlay calls Set Life Span 2.0 s, yet the stock `/Game/Guns/M9/Shell_M9` casings never despawned in game on Quest [H, one test]. Duplicate a kit `Shell_*_Example` into the mod, set its `initial_life_span`, and assign it through the gun's `ShellClass`.
+- **Modify Bone pins:** pins shown on the node (Translation, Rotation) hold their own defaults and override the node's `Node` struct. Edit them with `ClaudeBPToolsLibrary.set_pin_default(abp, 'AnimGraph', node, 'Translation', '0.000,0.000,-3.000000')` (vector X,Y,Z; rotator Pitch,Yaw,Roll). Properties not shown as pins: `set_node_property(abp, 'AnimGraph', node, 'Node', <struct text>)`. Set the ABP preview mesh with `set_property_text(abp, 'PreviewSkeletalMesh', path)`. Keep the preview variable `HammerTime` at 0 for the cocked pose.
+- **Magazine meshes:** `NormalMesh` and `EmptyMesh` (class defaults) are reachable only through `set_property_text`. Python names for the cap are `max_bullets` / `bullets`.
+- **Physics asset boxes** are not readable as properties, but `get/set_property_text(SkeletalBodySetup_0, 'AggGeom')` takes and returns text such as `(BoxElems=((Center=(X=..,Y=..,Z=..),Rotation=(Pitch=..),X=..,Y=..,Z=..,Name="..")))`.
+
 ## 11. Test
 Spawn it by ID with RCON, or use a test map that depends on your mod: the buy wheel, or `PavExamples/BP_TestItemSpawner` (reported to need a custom Global Info).

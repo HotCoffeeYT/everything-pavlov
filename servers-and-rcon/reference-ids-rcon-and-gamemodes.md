@@ -18,7 +18,7 @@ DM, KOTH, GUN (gun game), OITC, SND, TANKTDM (WW2 TDM), TDM, TTT, TTTclassic, WW
 ## Item IDs
 - **Pistols**: 1911, 57, cet9, de, goldengun, luger, m9, revolver, silentcet9, sock, tokarev, webley
 - **SMGs**: ak, ar9, detectivesmg, kross, mp40, mp5, p90, ppsh, skorpion, smg, sten, thompson, uzi
-  - Not on the wiki list: `ppsh_drum` and `thompson_drum`, drum-magazine variants named for modders in [Pavlov's Steam announcements](https://steamcommunity.com/app/555160/announcements/) [?] (not yet spawned in game; added 2026-12-10). The Modkit has `hand_PPSH41_hand_MagazineDrum` hand animations but no drum item assets [E]. `Pavlov_GameLogic.SpawnItemWRef` returns `bSuccessful`, so a mod can fall back to the plain id.
+  - Not on the wiki list: `ppsh_drum` and `thompson_drum`, drum-magazine variants named for modders in [Pavlov's Steam announcements](https://steamcommunity.com/app/555160/announcements/) [?] (not yet spawned in game; added 2026-12-10). The Modkit has `hand_PPSH41_hand_MagazineDrum` hand animations but no drum item assets [E]. `Pavlov_GameLogic.SpawnItemWRef` returns `bSuccessful`, so a mod can fall back to the plain id. A Modkit Wizard says the wiki's ItemIDs page is current except for the drum SMGs and the gas grenades [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-06..2025-08; Added 2026-12-22).
 - **Shotguns**: autoshotgun, drumshotgun, sawedoff, shotgun, trenchgun
 - **Rifles**: ak12, ak47, akshorty, ar, aug, autosniper, g43, galul, m16, m1garand, sks, stg44, svt40, vanas
 - **LMGs**: bar, bren, dp27, lmga, mg42, pkm, tankmg
@@ -41,6 +41,13 @@ Angled/vertical grip $300, pistol sight/red dot/holo/canted/rifle suppressor/rif
 ## RCON
 - TCP, default port 9100 (also open 7777 and 8177). Server sends a password request; client replies with **lowercase hex MD5 of the password**, no newline; reply `Authenticated=1` or `0`. Replies are JSON `{"Command","Comment","Successful", ...}`. Placeholders: [UniqueID] = SteamID64 (PC) / **Oculus username (Shack)**; [TeamID] 0 blue, 1 red. Use open-source RCON tools only (some hosted tools steal passwords).
 - Commands: Help, AddMapRotation, RemoveMapRotation, MapList, SwitchMap, RotateMap, AddMod, RemoveMod, ModeratorList (admin list), UGCAddMod/UGCRemoveMod/UGCClearModList/UGCModList, Ban, Unban, Banlist, Kick, Kill, Slap, Gag, Teleport, SwitchTeam, GiveItem, GiveAll, GiveCash, GiveTeamCash, SetCash, SetPlayerSkin, ItemList, InspectAll/InspectPlayer/InspectTeam, ServerInfo, SetMaxPlayers, SetPin, SetTimeLimit, UpdateServerName, SetLimitedAmmoType, SetBalanceTableURL, SetBotsEnabled, ShowNametags, EnableCompMode, EnableVerboseLogging, EnableWhitelist, PauseMatch, ResetSND, ClearEmptyVehicles, RefreshList, ShutdownServer, Disconnect, TTT*: TTTAlwaysEnableSkinMenu, TTTEndRound, TTTFlushKarma, TTTGiveCredits, TTTPauseTimer, TTTSetKarma, TTTSetRole. Parameter details: wiki page `Rcon_Overview_and_Commands`.
+- Most RCON commands have a Blueprint equivalent for mods, for example `GiveItem` → **Spawn Item** [?] (Modkit Wizard, Pavlov Discord #shack-modding, 2026-06; Added 2026-12-22). Look up the node in the [API reference](../scripting/pavlov-api-verified-from-editor.md).
+- More community statements [?] (Modkit Wizards and moderators, Pavlov Discord #ue5-help or #shack-modding; Added 2026-12-22):
+  - There are no Blueprint nodes for the server password, the server's maximum player count, or most built-in Pavlov commands (2026-04..2026-07, 2026-07..2026-12).
+  - Custom RCON commands (handled by the GameLogic's custom RCON command event) show "fail" in Arctic's RCON tool, because a custom command cannot return a result (2026-03..2026-06).
+  - Map rotation from inside a mod: call RCON over HTTP, as the source mod `DarkAt26/RconInteractionForMods` does; commands stop working once the round state is Ended (2026-06..2026-09). HTTP needs a community server ([HTTP](../scripting/pavlov-api-verified-from-editor.md#http-jsonutils-plugin)).
+  - No RCON command moves a player to another server; a console command run from Blueprint reportedly can (2025-06..2025-08).
+  - A limited-ammo option that limits only special ammo (RPG, .50) reportedly exists (2025-08..2025-09).
 
 ## Pavlov TV API
 Custom OBS/stream overlays: wiki page `Pavlov_TV_API` (PC spectate/PAV TV); not Shack-specific [not read in depth].

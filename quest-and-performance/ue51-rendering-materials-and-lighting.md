@@ -99,5 +99,36 @@ Box and sphere captures are static and cheap and blend where they overlap. One l
 
 These depend on Pavlov's own build; the practical exposure for a mod is missing features.
 
+## Community notes (Pavlov Discord)
+Community statements [?] from the Pavlov Discord #ue5-help and #shack-modding (Modkit Wizards, moderators and experienced members), paraphrased and not tested here. Added 2026-12-22. Month ranges give when they were said.
+
+**Baking and lightmaps**
+- Lightmaps from 4.21 maps upgraded to 5.1: too bright on some meshes, change the minimum lightmap resolution and back, or reimport; corrupted, export the mesh, reimport it and regenerate lightmap UVs (2025-05..2025-08, 2025-10..2025-11).
+- A mesh baking black: the Light Map Coordinate Index must equal the destination index (usually 1); split big meshes by material; double the resolution. For meshes inside Blueprints check mobility (Static, not Movable) and set Override Light Map Res to 128 or more (2026-04..2026-07, 2026-07..2026-12).
+- Merging a whole map into one mesh makes its lightmap too small and black; Pavlov's own maps are close to one mesh plus props (2026-06..2026-09; repeated 2025-08..2025-12).
+- A moderator's lightmap resolutions run from 64 on small meshes to 512 on large ones, higher than the 128 cap in [Shack constraints](shack-quest-constraints-and-performance.md#lightmap-budget). Auto UV on the texture channel breaks textures, and point lights must be Static to bake (2025-08..2025-12).
+- Dynamic objects black: add a Lightmass Importance Volume. One volume over everything forces the densest volumetric lightmap everywhere; better a low-density cover plus importance volumes only where needed. Check with Show → Visualize → Volumetric Lightmap (2026-03..2026-06).
+- **Use Emissive for Static Lighting** lets emissive meshes light the bake without lights. Indoors: raise Indirect Lighting Intensity on lights, tune Source Radius, Soft Source Radius and Attenuation, mind the bounce count; one member used emissive ×15 with that option (2025-08..2025-12, 2025-12..2026-04).
+- Half see-through meshes need **Shadow Two Sided** to block light (2025-11..2026-03).
+- Force No Precomputed Lighting gives vertex lighting without lightmaps, which looks bad without realtime shadows (2025-06..2025-08). Lighting cannot be built in preview mode (2025-08..2025-12).
+- Swapping lightmaps mid-game reportedly works with lighting scenarios and level streaming (2025-08..2025-09).
+- Unlit scenery (texture into Emissive) looks the same in game and skips shadow bakes; keep one light for players and guns (2025-11..2026-03).
+- **PrecomputedAOMask**, multiplied into base colour or emissive, restores contrast lost in the Android Vulkan look (2026-06..2026-09).
+- Mobile sky atmosphere and height fog show only with a huge skybox mesh to render in front of. Exponential height fog does not tint muzzle flashes (2026-03..2026-06).
+
+**Materials and textures**
+- Quest uses the Low scalability level: enable material and feature scalability options for Low, and preview with the viewport's scalability set to Low (2025-05..2025-08). This bears on the open question of the material quality level.
+- Sampler source **Shared: Wrap** lets a material go past 16 texture samplers; fine when the textures share settings (2025-05..2025-08).
+- World Aligned Texture samples each texture three times, which is costly on Quest; avoid it on moving meshes. Tile with TextureCoordinate × a value into the UVs instead (2025-08..2025-09, 2025-12..2026-04).
+- Drive snow and terrain parameters with constants rather than textures (2025-10..2025-11).
+- Pixelated or jittery textures on large meshes: put a VertexInterpolator between the UV maths and the texture UVs, else use full precision (mod.io guide "how-to-fix-pixelated-textures") (2025-06..2025-08; repeated 2026-09..2026-11).
+- Compression: keep defaults; Masks for ORM, BC5 for normals, BC1 or BC3 for base colour; blurry textures come from memory or the texture group, not compression. Compression settings carry over to Android: DXT5 normal maps looked clearer there too (2025-12..2026-04, 2025-11..2026-03).
+- Packing: normal XY in RG, metallic in B, roughness in A, Z reconstructed in the material or not at all (2025-11..2026-03).
+- Material parameter caching matters only for dynamic material instances changed at runtime. One setup: two master materials (static, and WPO wind) with instances and texture parameters (2026-09..2026-11).
+- Vertex animation textures (OpenVAT from Blender) work in 5.1 for cheap animated effects such as snow, instanced in one draw call. Use HDR compression (RGBA16F, sRGB off); a tiny build scale from Blender breaks the animation (2025-08..2025-09, 2025-10..2025-11).
+- Grass WPO fade with distance reportedly uses a node named DistanceFadeCamera (2026-03..2026-06; check the name in the editor).
+- Scene capture with transparency: use 1 − x of the render target's alpha (2025-06..2025-08).
+- On Quest screens pure black reads as backlit grey; dark purple or blue reads darker (2025-08..2025-09).
+
 ## Reference pages
 Base: https://dev.epicgames.com/documentation/unreal-engine/ with `?application_version=5.1`: textures, unreal-engine-materials, physically-based-materials, instanced-materials, light-types-and-their-mobility, generating-lightmap-uvs, creating-and-using-lods, visibility-and-occlusion-culling, cull-distance-volumes, reflections-environment, using-the-mobile-previewer, custom-material-expressions.

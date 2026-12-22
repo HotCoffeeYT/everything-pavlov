@@ -16,6 +16,7 @@ Setting up a Windows PC to author Pavlov Shack content. [V] unless noted.
 ## Modkit
 - Download the ZIP of the **`Pavlov-Shack`** branch: https://github.com/vankruptgames/PavlovVR-ModKit/tree/Pavlov-Shack (the PC kit is `/tree/5.1.1`).
 - Extract to a **short path** and open `Pavlov.uproject`. The first load sits around 45% while shaders compile.
+- Community statements [?] (Modkit Wizards, Pavlov Discord #ue5-help or #shack-modding; Added 2026-12-22): to update the Modkit, move your UGC folders into the new copy (2026-07..2026-12). Only the 4.15, 4.21 and 5.1 Modkits were ever released; old Shack 4.27 projects are on the repository's `Pavlov-Legacy` branch (2025-10..2025-11). The game and mods run under Proton on Linux, the Modkit not without workarounds (2026-03..2026-06).
 - The repository README links a "class overviews" YouTube playlist (not reviewed): https://www.youtube.com/playlist?list=PLsnITcSCPeMo37POY0NSJWHZ8qfH7tWHD
 
 ### EngineFix: actors vanish after Build All

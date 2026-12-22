@@ -80,7 +80,7 @@ Editable: `Definition`, `GlobalInfoClass` (default `Pavlov_GlobalInfo`), `Player
 | `increment_player_score`, `increment_team_score` | Custom only |
 | `SetPlayerVitality(PlayerState, Health, Armour, Helmet)` (Python `set_player_vitality`) | -1 leaves a value unchanged |
 | `set_movement_disabled` | Used for S&D freeze time; custom only |
-| `KickPlayer(PlayerState, Reason, bBan)` | Ban lasts the session; custom only |
+| `KickPlayer(PlayerState, Reason, bBan)` | Ban lasts the session; custom only. A Modkit Wizard says the ban lasts only the round; use RCON or the admin menu for real bans [?] (Pavlov Discord #ue5-help or #shack-modding, 2026-04..2026-07; Added 2026-12-22) |
 | `set_player_gag(player_state, enabled)`, `use_legacy_spawn_logic(bool)`, `SetFallDamage(bEnabled)` | |
 | `get_player_hand(player_state, dominant)`, `get_pavlov_game_mode_type(world)` | |
 
@@ -104,7 +104,9 @@ Added 2026-12-10. Found by building Blueprints with Python in the UE 5.1.1 Modki
 ### Spawning and respawn
 Added 2026-12-10, UE 5.1.1 Modkit editor [E] unless tagged.
 - Map spawns are `Pavlov_Spawn`, a child of `PlayerStart`, so **`GetAllActorsOfClass(PlayerStart)`** finds them ([properties](../native-api/editor-properties-remaining.md)).
-- To move a pawn, call Actor **Teleport** (`K2_TeleportTo`) on the server, the community method in [MaJerati's teleporter notes](../community-and-modio/video-notes/majerati-proxies-skins-teleports.md) [D].
+- To move a pawn, call Actor **Teleport** (`K2_TeleportTo`) on the server, the community method in [MaJerati's teleporter notes](../community-and-modio/video-notes/majerati-proxies-skins-teleports.md) [D]. **Disputed:** Modkit Wizards and a member in the Discord say to teleport on the **owning client** instead, because the client owns its movement (a Run on Owning Client event needs no proxy) [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-02..2025-03, 2025-08..2025-12, 2026-04..2026-07; Added 2026-12-22). Neither was tested here; check which one holds on a Shack server.
+- Keeping a player's loadout after death: On Player Spawned → **Has Equipment Snapshot** (on `PavlovPlayerController`) → **Restore Equipment Snapshot**, per a Modkit Wizard [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-02 and 2025-08..2025-09; Added 2026-12-22). Node names as given; the snapshot property is below.
+- **Spawn Item** slot index, per a Modkit Wizard: 0 left hand, 1 right hand, 2 back, 3–11 vest [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-11..2026-03; Added 2026-12-22). The kit example's slots 4 and 5 fit this.
 - `PavlovPlayerController` has `bHasEquipmentSnapshot` (read-only) and `bRestoreEquipment`, which a 2026-12-10 check found Blueprint read-write (set through an external-member `VariableSet` node, see [Python limits](building-a-gamemode-by-script.md#tooling)). The older [property dump](../native-api/editor-properties-remaining.md#pavlovplayercontroller-parent-playercontroller-scriptpavlov) lists it as read-only. They look like the deathmatch "respawn with your last equipment" feature; whether setting `bRestoreEquipment` true in `OnPlayerSpawned` works in a custom mode is untested [?].
 - `PavlovPawn` equipment functions: `LoadEquipment(EquipmentDefinition)`, `DropEquipment`, `GiveItem(GiveItemParams)`, `GiveItemInventory`, `GetItemOfClass`, `GetHoldingItemByName` (signatures in the [compact reference](../native-api/native-api-compact.md)).
 - `PavlovPlayerStatus` fields: [structs](pavlov-structs-and-enums.md#structs).
@@ -163,7 +165,7 @@ HTTP comes from Vankrupt's `JsonUtils` plugin, not from Pavlov.
 3. Bind **On Response Received** `(RequestObject, bSuccessful)`, then `Process Request`.
 4. Read `Get Response Code` and `Get Response as String` from the response.
 
-Whether requests leave a Shack dedicated server, or work from a client, is untested [?].
+Whether requests leave a Shack dedicated server, or work from a client, is untested [?]. Modkit Wizards say HTTP requests are **blocked in Pavlov-hosted lobbies**, on server and client, and work on community dedicated servers (a Discord webhook from a mod was given as an example), while local file saving works [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-05..2025-08, 2025-06..2025-08, 2026-09..2026-11; Added 2026-12-22).
 
 ## Scoreboard and kill feed [D]
 Both are actors. The scoreboard class is `/Game/UI/ScoreBoard/Scoreboard_Base.Scoreboard_Base_C`; it is game content absent from the Modkit's asset registry, so load it at runtime from a soft class path. The kill feed is `BP_Killfeed`.
@@ -183,10 +185,20 @@ Properties include `damage`, `armour_penetration`, `penetration`, `penetrates_th
 
 **Making your own actor stop bullets**
 - The project's collision channel named **Bullet** (`ECC_GameTraceChannel1`, an object channel in `DefaultEngine.ini`; Python `unreal.CollisionChannel.ECC_BULLET`) is **not** the object type of the bullet projectile [E]. The projectile is **WorldDynamic**.
-- So a custom actor that should stop bullets must **Block WorldDynamic**. Blocking only the Bullet channel lets shots pass straight through [H]: an instanced static mesh set up that way did not stop bullets on the Quest (2026-12-08).
+- So a custom actor that should stop bullets must **Block WorldDynamic**. Blocking only the Bullet channel lets shots pass straight through [H]: an instanced static mesh set up that way did not stop bullets on the Quest (2026-12-08). **Conflicting advice:** a Modkit Wizard says a shootable object should block the bullet channel and have Generate Hit Events on [?] (Pavlov Discord #ue5-help or #shack-modding, 2026-09..2026-11; Added 2026-12-22). The headset test above is the stronger evidence; blocking both WorldDynamic and the Bullet channel covers both.
+- **LOD collision (disputed):** for an object that bullets miss on Quest but hit on PC, a moderator suggested checking the collision settings on LOD1 and lower; others in the same thread disagreed. A Modkit Wizard separately advises disabling collision on every LOD level [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-12..2026-04, 2026-04..2026-07; Added 2026-12-22). Untested.
 - A bullet sweeping into a blocking component fires that actor's **Hit** event (`ReceiveHit`), with Other = the `Bullet` actor [E] (tested by spawning a `Bullet` and sweeping its root in the editor).
-- Whether Pavlov also applies point or any damage to non-pawn actors it hits is unknown [?]. Use the Hit event until that is tested.
-- A `Bullet` spawned with **Spawn Actor from Class** has zero velocity and does not fly [E]: the gun sets the velocity, not `initial_speed`.
+- Bullets also reach a mod's own (non-pawn) actor through **Event Point Damage** (`ReceivePointDamage`), which gives the hit location [H] (Added 2026-12-11; played on a Quest in a Shack Gamemode mod, game version not recorded). Whether the Hit event also fires on a dedicated server is untested [?].
+- A `Bullet` spawned with **Spawn Actor from Class** has zero velocity and does not fly [E]: the gun sets the velocity, not `initial_speed`. A Modkit Wizard adds that such bullets need your own damage handling; this was disputed in the same thread [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-08..2025-09; Added 2026-12-22).
+
+**Community notes on bullets and damage** [?] (Pavlov Discord #ue5-help or #shack-modding, Modkit Wizards and moderators; Added 2026-12-22; not tested here):
+- Apply damage on the server (2025-02..2025-03). Applying point damage without a Pavlov bullet class as the damage causer crashes the game (2025-02, 2026-11..2026-12).
+- Bullets despawn after some time by default. To get the bullet a gun fired, use a custom bullet class with a dispatcher; the bullet's Owner is the gun only on the shooting client (2025-05..2025-08).
+- Bullets pass through a skeletal mesh that has no physics asset (2026-11..2026-12). Headshot-only: disable bullet collision on every physics body except the head (2025-02..2025-03).
+- Headshots: no helmet = a flat 100 damage; a helmet with 100% helmet penetration = a kill; otherwise the helmet-penetration percentage of current health (2025-03..2025-06).
+- Can Be Damaged = false makes bullets pass through unhelmeted heads and do 0 damage on helmets. God mode: Can Be Damaged false, health at the integer maximum, and an instant revive if the player dies anyway (2025-03..2025-06, 2025-06..2025-08).
+- No team damage from explosions: pass teammates in the radial damage Ignore Actors array. For bullets, set teammates' meshes to ignore bullets on each client (2025-05..2025-08).
+- Zombies appear to be immune to radial damage (one Modkit Wizard, unverified, 2025-08..2025-09).
 
 **Radial damage on large components** [E]
 - UE radial damage on an `InstancedStaticMeshComponent` spread over a large area measures distance from the component's bounds centre. A blast far from that centre deals zero damage and **Radial Damage** does not fire.
@@ -197,9 +209,14 @@ Properties include `damage`, `armour_penetration`, `penetration`, `penetrates_th
 - A 30 cm radius with points 55–88 cm apart missed shots in the middle of a segment. Fix: if no point is within the radius, fall back to the nearest point within about 60 cm.
 
 **`PavlovPawn` movement**
-- Uses a standard `CharacterMovementComponent`: `MaxWalkSpeed` 600, `MaxWalkSpeedCrouched` 300, `MaxAcceleration` 2048 [E].
+- Uses a standard `CharacterMovementComponent`: `MaxWalkSpeed` 600, `MaxWalkSpeedCrouched` 300, `MaxAcceleration` 2048 [E]. The `CharMoveComp` of `/Game/Gameplay/BP_PavlovPawn` read on 2026-12-11 has `max_walk_speed` 300 and crouched 180 instead [E]; the two reads probably came from different objects (native class default vs the Blueprint), not confirmed. Which one a player gets in game is unmeasured [?]. See [player capsule and crouching](#player-capsule-and-crouching).
 - `PavlovPawn.AddHitSlow()` called on the server every 0.2 s gave no noticeable slow on the Quest [H] (2026-12-08, one test). What it does is unknown [?].
-- `PavlovPawn` (`/Script/Pavlov.PavlovPawn`) derives from `Character`, so **Launch Character** compiles on it and moved a stand-in `PavlovPawn` in editor Simulate [E] (Added 2026-12-09, UE 5.1.1 Modkit). Whether it launches a player on the Quest or on a dedicated server is untested [?].
+- `PavlovPawn` (`/Script/Pavlov.PavlovPawn`) derives from `Character`, so **Launch Character** compiles on it and moved a stand-in `PavlovPawn` in editor Simulate [E] (Added 2026-12-09, UE 5.1.1 Modkit). Whether it launches a player on the Quest or on a dedicated server is untested [?]. A Modkit Wizard says it must run on the **owning (controlling) client**, and only while the player is alive [?] (Pavlov Discord #ue5-help, 2025-02 and 2026-04; Added 2026-12-22). **Disputed:** another Modkit Wizard advised wrapping it in a **Multicast** [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-12..2026-04; Added 2026-12-22). Neither has been tested here.
+- **Community notes on movement** [?] (Pavlov Discord #ue5-help or #shack-modding; Added 2026-12-22):
+  - Crouching on landing counts as a four-point landing, which multiplies the fall speed needed for fall damage (2025-08..2025-09).
+  - Crouching resets the PavlovPawn's component transforms relative to the capsule (observed, 2025-06..2025-08).
+  - Player movement is not simulated physics, and Pavlov sends no up or down movement input, so physics volumes do not move players as expected. Directional gravity does not work: character movement is hard-coded to the world axes (2026-09..2026-11, 2026-07..2026-12).
+  - Speed: the source mod "mod-movementspeedcontroller" on mod.io changes the bindings without breaking animations; its component scales speed but cannot exceed the default. Setting movement speed by hand does not change the walk animation rate (2026-11..2026-12, 2026-04..2026-07, 2026-07..2026-12).
 
 ## Pawn camera, avatar and head
 Added 2026-12-10. Read in the UE 5.1.1 Modkit editor with Python [E]; nothing here was tested on a headset.
@@ -211,8 +228,17 @@ Added 2026-12-10. Read in the UE 5.1.1 Modkit editor with Python [E]; nothing he
 
 For a death camera and head-following effects built on these, see [cameras and the player's head](networking-and-gameplay-patterns.md#cameras-and-the-players-head).
 
+### Player capsule and crouching
+Added 2026-12-11. Read in the UE 5.1.1 Modkit editor (branch 5.1.1) with Python [E] unless tagged; nothing here was tested on a headset.
+
+- `/Game/Gameplay/BP_PavlovPawn` class chain: `PavlovPawn` → `PavlovPawnBase` → `VRPawn` → `Character`.
+- Root capsule `CollisionCylinder`: half height **88**, radius **34**, so the player is 176 cm tall and 68 cm wide for collision.
+- `CharMoveComp` (`CharacterMovementComponent`): `crouched_half_height` is also **88**, so crouching does **not** shrink the capsule. `max_step_height` 45, `walkable_floor_angle` 75, `max_walk_speed` 300 (crouched 180). Pawn `base_eye_height` 64, `crouched_eye_height` 32.
+- `VRPawn` has a `Pivot` `SceneComponent` property at relative z -88 (the floor) and the functions `IsCrouching`, `IsProne` and `GetCrouchRatio`.
+- **Consequence:** a space with less than about 176 cm of head room cannot be entered however low the player crouches in real life, unless a mod changes the capsule at runtime. `CapsuleComponent.SetCapsuleSize` is Blueprint-callable ([pitfalls](ue51-blueprint-reference.md#pitfalls)), but shrinking a player's capsule on a server is untested [?].
+
 ## Player identity
-`PavlovPlayerStatus.SteamId` is the only string player id. `PlayerState → Get Unique Id` returns `UniqueNetIdRepl`, which has no Blueprint to-string node.
+`PavlovPlayerStatus.SteamId` is the only string player id. It holds the SteamID64 on Steam and the Oculus username on Quest, per a moderator [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-05..2025-08; Added 2026-12-22). `PlayerState → Get Unique Id` returns `UniqueNetIdRepl`, which has no Blueprint to-string node.
 
 ## Definition assets
 | Class | Properties |

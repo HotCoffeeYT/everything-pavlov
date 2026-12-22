@@ -1,6 +1,6 @@
 {
   "name": "pavlov-shack-modding",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Skills, sub-agents and a knowledge base for Pavlov Shack (Meta Quest) modding with the Pavlov Modkit on UE 5.1.1.",
   "author": {
     "name": "fossisawesome"

@@ -59,6 +59,13 @@ Two sources disagree. Both are guidance, not engine limits.
 
 A multiplayer shooter is a busy simulation, so Meta's figures suggest being stricter on draw calls than the community number, leaving room for players, guns and effects.
 
+**Community reports** [?] (Pavlov Discord #ue5-help or #shack-modding; Added 2026-12-22):
+- Frame rate does not fall evenly with draw calls: it stays stable below a threshold, then drops fast (moderator, 2025-10..2025-11).
+- Draw calls run out long before triangles. Quest GPUs remove hidden opaque surfaces in hardware, so opaque geometry causes no overdraw; tiny or sliver triangles waste work because pixels are shaded in 2×2 quads (Modkit Wizard, 2025-11..2026-03).
+- One map holds about 70 draw calls with thousands of objects, using merged meshes and unlit materials (moderator, 2026-03..2026-06). Switching trees to HISM cut about 100 draw calls even after doubling the tree count (moderator, 2025-03..2025-06).
+- One member ran 700 draw calls and 1.5M triangles on Shack around the RC3 build, and saw later updates make it worse (2025-08..2025-09).
+- Aim for a steady 72 or 90 fps (Modkit Wizard, 2025-11..2026-03), matching the refresh rates in the [history](../reference/shack-history-and-official-statements.md).
+
 ## Tile-based GPU, foveation, SpaceWarp
 - Both headsets render in tiles. Full-screen overdraw (translucent and masked layers) is the expensive case.
 - **Fixed foveated rendering** lowers peripheral tile resolution; Meta's example gains about 6.5% (Low), 11.5% (Medium), 21% (High) ([Meta](https://developers.meta.com/horizon/documentation/unreal/os-fixed-foveated-rendering/)). The kit sets level 4 with dynamic foveation in `DefaultEngine.ini`; what the shipped game applies is unmeasured.
@@ -97,7 +104,7 @@ OVR Metrics can also be opened with `adb shell am start omms://app`; its overlay
 
 CSV files: `/sdcard/Android/data/com.oculus.ovrmonitormetricsservice/files/CapturedMetrics/`.
 
-**RenderDoc Meta Fork cannot capture the store app** on a stock headset running Android API 34 or later ([Meta](https://developers.meta.com/horizon/documentation/unreal/ts-renderdoc-capture/)). Unreal Insights and the Android debuggers need a debuggable build too.
+**RenderDoc Meta Fork cannot capture the store app** on a stock headset running Android API 34 or later ([Meta](https://developers.meta.com/horizon/documentation/unreal/ts-renderdoc-capture/)). Unreal Insights and the Android debuggers need a debuggable build too. A Modkit Wizard nevertheless names a RenderDoc capture from the Quest (Meta fork) as the only accurate tool, and says the editor's shader complexity view is wrong for Quest, whose tiled renderer handles overdraw worse; the Android Vulkan preview is closer but still not accurate [?] (Pavlov Discord #ue5-help or #shack-modding, 2025-11..2026-03; Added 2026-12-22). How they captured the store app is not stated.
 
 ### Method
 1. Enable developer mode, install OVR Metrics, turn on the overlay and CSV recording.

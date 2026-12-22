@@ -32,6 +32,8 @@ As needed: [rendering and lighting](../../quest-and-performance/ue51-rendering-m
 - Spawns that do not fit the selected game mode.
 - Judging lighting from the unbuilt editor preview.
 - Collision presets that behave differently in game than in the editor: see the collision table.
+- Crawl spaces and low gaps under about 176 cm: crouching does not shrink the player capsule, so nobody fits. See the "Head room" line in the workflow's required actors.
+- Leaving `Pavlov_Spawn` TeamId at its default 0 when the spawn is meant for any team (-1).
 - Taking PC performance targets or post-processing advice as Shack advice.
 
 ## Rules

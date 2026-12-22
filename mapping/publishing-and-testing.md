@@ -93,6 +93,37 @@ General packaging failures: [troubleshooting](../troubleshooting/troubleshooting
 
 When reading logs (`Saved/Logs`), go to the end, find "error", then search upwards.
 
+## Community notes (Pavlov Discord)
+Community statements [?] from the Pavlov Discord #ue5-help and #shack-modding (Modkit Wizards, moderators and experienced members), paraphrased and not tested here. Added 2026-12-22. Month ranges give when they were said.
+
+**Visibility.** mod.io may make a deactivated mod public on its own, per one member (2026-07..2026-12). Check the visibility of private test uploads after changing their status.
+
+**Uploading**
+- A troubleshooting order from a moderator: verify the Unreal install, clear the mod's AppData folder, Fix Up Redirectors, reopen (shaders recompile with EngineFix), bake lighting and reflections, upload (2025-08..2025-12).
+- Upload stuck (for example at 24%) or failing after it worked before: restart the editor and upload without the map open, which also cut editor memory from about 2.5 GB to 0.9 GB for one member (2025-08..2025-09, 2025-03..2025-06).
+- Cook or upload trouble: delete `Saved/Cooked`. Test the uploaded Oculus zip downloaded from mod.io with 7-Zip; a CRC error means the file is corrupt (2025-08..2025-12).
+- mod.io "error 1": set an older file active, delete the newer one, upload again (2025-08..2025-12).
+- Uploads from the UK sometimes took minutes to hours; a VPN to the US or Germany helped one member (2025-01..2025-05).
+- Mods around 2.4 GB had upload trouble; move textures into a dependency mod (2025-08..2025-09).
+- Fix Up Redirectors before saving after moving files; once a build with broken references is uploaded, fixing redirectors no longer helps (2025-08..2025-09).
+- Re-uploading to an old mod.io page needs a UGC folder and definition matching the original. To fix a broken mod, do not change the definition's number: make a new UGC and move everything into it (2025-02..2025-03, 2025-06..2025-08).
+- Source plugins often do not upload properly through the Modkit (2026-07..2026-12). Plugins work only if the game ships them, if they are editor-only, or if their content moves into your mod; the UE water plugin probably does not (2025-08..2025-12).
+- Editor content not in the game (for example `BP_SkySphere`) is cooked into your mod (2026-07..2026-12).
+- Day and night versions of one map: one main UGC with the assets, plus extra UGCs in the same project for the variants (2025-02).
+
+**Dependencies**
+- Reuse Vankrupt prop packs as dependencies with fake references instead of copying them into your mod (2025-06..2025-08).
+- Custom items from other mods must be dependencies of the level, or spawners ask for something that is not loaded (2026-06..2026-09).
+- A dependency not built for PC stops PavTV (the PC spectator) loading the map; the Modkit does not build both platforms automatically (2026-06..2026-09).
+- Assets from mods installed on your headset load for you even when they are not dependencies, which hides missing-dependency bugs; a map that crashes only for other players often has this cause (2026-03..2026-06, 2025-12..2026-04).
+- Find stray dependencies with the Content Browser's plugin filter: any other UGC that shows up is the problem (2026-04..2026-07).
+- A mod.io dependency bug can take an hour to a day to clear; file a support ticket (2025-03..2025-06).
+
+**Versions and testing**
+- Pavlov uses dedicated servers, even for lobbies (2025-02..2025-03).
+- A mod update does not reach a lobby until its match ends, and servers can keep loading an older version (2025-10..2025-11).
+- To test an update, run your own server and vote to end the match, which reloads the mod (2025-06..2025-08).
+
 ## Open questions
 - The exact cook commands, output paths and file names of the Workshop's Android and server builds. A local Android cook command that works for checking a mod before upload is in [building a game mode by script](../scripting/building-a-gamemode-by-script.md#local-cook-check-before-every-upload) [E]; whether it matches the Workshop's own settings is unknown.
 - Whether Pavlov moderates files per platform, or imposes a size cap.
