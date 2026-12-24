@@ -6,7 +6,7 @@ Where the information in these docs comes from, and how to fetch more.
 | Source | Notes |
 |---|---|
 | [pavlovwiki](https://pavlovwiki.com/index.php/Main_Page) | Raw wikitext: `https://pavlovwiki.com/index.php?title=<Page>&action=raw` |
-| [Modkit repository](https://github.com/vankruptgames/PavlovVR-ModKit) | Branches `Pavlov-Shack`, `5.1.1`, `Pavlov-Legacy`; [class overview playlist](https://www.youtube.com/playlist?list=PLsnITcSCPeMo37POY0NSJWHZ8qfH7tWHD) |
+| [Modkit repository](https://github.com/vankruptgames/PavlovVR-ModKit) | Use branch `5.1.1` for PC and Shack ([setup](../getting-started/environment-setup.md#modkit)). Others: `Pavlov-Shack` (reportedly deprecated), `Pavlov-Legacy`; [class overview playlist](https://www.youtube.com/playlist?list=PLsnITcSCPeMo37POY0NSJWHZ8qfH7tWHD) |
 | [Balancing table](https://github.com/vankruptgames/BalancingTable) | Vanilla gun stats |
 | [mod.io guides](https://mod.io/g/pavlov/r) | The website list does not show all guides; the [API](../native-api/modio-api/README.md) does |
 | [Official Discord](https://discord.gg/pavlov-vr) | `#workshop-help`, `#shack-mapping-help`; modding channels `#ue5-help` and `#shack-modding` (read 2025-01 to 2026-12 for the [?] community statements added 2026-12-22) |

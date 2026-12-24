@@ -24,12 +24,12 @@ Sources: Steam news for [Pavlov (app 555160)](https://api.steampowered.com/IStea
 
 Quest store details on 2026-11-19: download 11.71 GB, build 1.0.32 ([vrdb.app](https://vrdb.app/game/2443267419018232)).
 
-**Re-test mods on a headset after each game patch.** The game changes; the kit has not since December 2024.
+**Re-test mods on a headset after each game patch.** The game changes; the `Pavlov-Shack` kit branch has not since December 2024 (the `5.1.1` branch's history was not checked).
 
 Whether Steam Frame players use the Quest (`oculus`) mod files, or can join Quest servers, is not stated publicly [?].
 
 ## Modkit history (`Pavlov-Shack` branch)
-Last commit: **6 December 2024**.
+This is the history of the older Shack branch, last commit **6 December 2024**. For new work use the `5.1.1` branch, for PC and Shack ([setup](../getting-started/environment-setup.md#modkit)); an experienced modder says `Pavlov-Shack` is deprecated [?] (Added 2026-12-24). The two branches' histories have not been compared here.
 
 | Date | Change |
 |---|---|

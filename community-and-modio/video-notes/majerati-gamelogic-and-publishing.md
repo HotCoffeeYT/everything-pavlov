@@ -30,7 +30,7 @@ Notes from auto-captions, no frames viewed: check names and wiring on screen. [E
 
 ### Uploading to mod.io (17:00-21:00)
 1. **Window -> Pavlov Workshop -> Upload Mod**; select the **UGC number** (UGC ids are created in order); add a **change note**.
-2. **Platform:** with the Shack modkit (3) you can only choose **Android**; with the 5.1.1 PC kit you have **Android and Windows**: PC map = Windows only, Shack = Android only. Click **Upload Mod** (first upload is slow; wait for "upload complete").
+2. **Platform:** with the Shack modkit (3) you can only choose **Android**; with the 5.1.1 PC kit you have **Android and Windows**: PC map = Windows only, Shack = Android only. Click **Upload Mod** (first upload is slow; wait for "upload complete"). **Correction (2026-12-24):** no separate Shack kit is needed; the `5.1.1` branch is the Modkit for both ([setup](../../getting-started/environment-setup.md#modkit)).
 3. On **mod.io** (logged in, otherwise no "My Teams"): **My Teams -> Mods** -> your mod -> **admin edit pencil**: set name, summary (defaults from the modkit **only the first time**; after that it can only be changed on mod.io), and change **visibility from Hidden to Public**; save. Status in My Teams becomes **Live**, and it appears in the in-game list.
 
 ---

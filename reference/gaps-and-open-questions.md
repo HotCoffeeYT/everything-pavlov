@@ -64,6 +64,7 @@ Things these docs could not establish. If you test one, please contribute the re
 - Native function bodies are not readable; behaviour comes from reflection and example graphs.
 - How GameLogic and round states map to UE GameMode and GameState.
 - Which PC features and item IDs are missing on Shack (no official list).
+- Do the kit config values in these docs, read in the older `Pavlov-Shack` branch, match the `5.1.1` branch ([kit platform settings](../getting-started/architecture-and-concepts.md#kit-platform-settings-v))?
 - Which of the wiki's UE 4.21 frameworks have been ported.
 - When the low-quality (`LQ`) effect variants are chosen, and how `P_*` and `P_*_Shack` particle systems differ.
 - Real fire rates of vanilla guns: the Modkit stubs hold generic defaults and the public balancing table has none. Ported guns must be tuned by feel or by timing in game.

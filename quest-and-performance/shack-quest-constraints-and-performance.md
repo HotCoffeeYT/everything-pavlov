@@ -1,6 +1,6 @@
 # Shack and Quest constraints
 
-The rules a Shack mod has to follow, with the kit settings behind them. Config values are **[V]** (read in the `Pavlov-Shack` kit). Related: [limits and workarounds](modkit-limits-and-workarounds.md), [budgets and profiling](hardware-budgets-and-profiling.md), [rendering reference](ue51-rendering-materials-and-lighting.md).
+The rules a Shack mod has to follow, with the kit settings behind them. Config values are **[V]** (read in the older `Pavlov-Shack` kit branch; not compared with `5.1.1`, the [branch to use](../getting-started/environment-setup.md#modkit)). Related: [limits and workarounds](modkit-limits-and-workarounds.md), [budgets and profiling](hardware-budgets-and-profiling.md), [rendering reference](ue51-rendering-materials-and-lighting.md).
 
 ## Checklist
 - All lights **Static**. No dynamic shadows, movable local lights or post-processing.

@@ -7,9 +7,10 @@ How Pavlov mods are structured: variants, mod types, folders, the definition ass
 | Variant | Platform | Engine | Modkit branch | Definition field | mod.io platform tags |
 |---|---|---|---|---|---|
 | Pavlov VR (PC) | Windows/Linux, Steam | UE 5.1.1 | `5.1.1` | `Map` | Windows (client), Linux (server) |
-| **Pavlov Shack** | Meta Quest (Android, arm64, Vulkan) | UE 5.1.1 | **`Pavlov-Shack`** | **`Quest Map`** | **Oculus** (client), **Mac** (Shack dedicated server) |
-| Legacy PC | Steam Workshop | UE 4.21 | `Pavlov-Legacy` / repo default | `Map` | obsolete, Workshop-based |
+| **Pavlov Shack** | Meta Quest (Android, arm64, Vulkan) | UE 5.1.1 | **`5.1.1`** (same as PC) | **`Quest Map`** | **Oculus** (client), **Mac** (Shack dedicated server) |
+| Legacy PC | Steam Workshop | UE 4.21 | `Pavlov-Legacy` | `Map` | obsolete, Workshop-based |
 
+- **One Modkit branch for PC and Shack:** `5.1.1`, the repository's default; mods built in it run on Quest [H]. `Pavlov-Shack` is deprecated according to an experienced modder [?] ([setup](environment-setup.md#modkit)) (Added 2026-12-24).
 - Shack moved from UE4 to UE5 (Chaos physics) and gained mod.io support with an in-game mod browser. Some features were removed for performance. Dates and sources: [Shack history](../reference/shack-history-and-official-statements.md).
 - Quest has **no crossplay** with PC or PS5.
 - The Modkit is a full UE project (`Pavlov.uproject`, `EngineAssociation` 5.1) with a `Pavlov` runtime module. Project plugins include `CustomMapTools` (example Blueprints and editor tools), `VRFramework`, `JsonUtils` and `modio_ue4`; engine plugins include ApexDestruction, SteamAudio and ChaosVehiclesPlugin.
@@ -69,7 +70,7 @@ Replication is standard Unreal multiplayer: game logic runs on the server, and c
 
 ## Kit platform settings [V]
 
-Read from the `Pavlov-Shack` branch `Config/`. Do not change them: a mod cannot ship project settings.
+Read from the older `Pavlov-Shack` branch `Config/`; not compared with the `5.1.1` branch. Do not change them: a mod cannot ship project settings.
 
 - Renderer: `r.ForwardShading=True`, `r.MobileHDR=False`, `r.MobileMSAA=4`, `vr.MobileMultiView=True` (and `vr.MobileMultiView.Direct=True`).
 - Lighting: `r.Mobile.AllowMovableDirectionalLights=False`, `r.MobileNumDynamicPointLights=0`, `r.Mobile.EnableStaticAndCSMShadowReceivers=False`.

@@ -26,6 +26,7 @@ description: >-
 - Definition name, class, location and fields match the architecture doc.
 
 ## Common pitfalls
+- Sending Shack modders to the `Pavlov-Shack` branch, as older videos do. See [Modkit](../../getting-started/environment-setup.md#modkit) for the branch to use.
 - Following UE 4.21 or Steam Workshop instructions. Check which era a source is from.
 - Putting assets outside the mod folder.
 - Choosing a mod type that cannot do the job.

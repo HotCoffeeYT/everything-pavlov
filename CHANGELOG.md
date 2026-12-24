@@ -4,6 +4,10 @@ Plugin version history. Docs and skills changes are listed here too. Bump `versi
 
 ## Unreleased
 
+Modkit branch correction (added 2026-12-24):
+- **Correction:** the Modkit branch for both PC and Shack is `5.1.1` (mods built in it played on Quest [H]); `Pavlov-Shack` is reportedly deprecated [?]. Fixed in `getting-started/environment-setup.md`, `getting-started/architecture-and-concepts.md` (also: the repository default is `5.1.1`, not the legacy branch), `community-and-modio/sources-and-video-index.md`, two `majerati-*` video notes and `reference/shack-history-and-official-statements.md`. Values read in `Pavlov-Shack` keep that provenance, marked as not compared with `5.1.1` (also in `quest-and-performance/shack-quest-constraints-and-performance.md`).
+- `reference/gaps-and-open-questions.md`: new gap on `Pavlov-Shack` versus `5.1.1` config. `modkit-setup` skill: pitfall on the old branch.
+
 ## 1.4.0 (2026-12-22)
 - Community statements from the official Pavlov Discord, `#ue5-help` and `#shack-modding`, 2025-01 to 2026-12, by Modkit Wizard, Moderator and Level 3 role holders; all [?], none tested here (added 2026-12-22):
   - `quest-and-performance/modkit-limits-and-workarounds.md`: Quest 3 view distance scale 0.75 (Quest 2 0.7); precomputed visibility report (cell height, 3000-unit cells outdoors, shadow casters only, instanced foliage incompatible, `r.ShowPrecomputedVisibility 1`); Quest 2 profile vs round robin occlusion note; never Execute Console Command `quit`.
